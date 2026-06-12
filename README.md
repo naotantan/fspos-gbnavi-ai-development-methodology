@@ -1,84 +1,295 @@
-# FSPOS / GBNavi AI Development Methodology
+# AIを使ったシステム開発の実践記録
 
-This repository publishes the AI-assisted development method used for FSPOS / GBNavi work, including FSNavi-labeled work items in the same delivery system.
+このリポジトリは、私が **AIを使って実際にシステム開発を進めていること**、そして **AI開発を業務品質まで落とし込むことが得意であること** を、日本の会社に向けて伝えるための公開資料です。
 
-The goal is to disclose the operating model, not application source code. It explains which AI agents are used, why each tool exists, how quality gates work, how evidence is recorded, and how human approval remains the final release authority.
+単なる「AIを触っています」という紹介ではありません。設計、実装、レビュー、テスト、証跡管理、引き継ぎ、リリース判断まで、AIを開発チームの一部として使うための具体的な運用方法をまとめています。
 
-## Core Idea
+## まず一言でいうと
 
-AI is useful for speed, coverage, and repeatable checks, but it can still produce plausible mistakes. The method therefore treats AI output as work product that must be proven through role separation, evidence, automated checks, and human approval.
+私は、AIにコードを書かせるだけではなく、**AIを使ってシステム開発全体を進める仕組み**を作っています。
 
-The four pillars are:
+AI初心者の方には、次のように捉えてもらうと分かりやすいです。
 
-| Pillar | What it means |
+| よくあるAI利用 | 私のAI開発 |
 |---|---|
-| Role separation | The AI that builds work cannot be the same authority that gives final approval. |
-| Evidence | Every claim must point to durable evidence: commit, test result, review note, status snapshot, or handoff. |
-| Automated checks | Repeated gate checks are scripted so process drift is caught mechanically. |
-| Human approval | A responsible human approves release after evidence and state are aligned. |
+| AIに質問する | AIに設計・実装・レビュー・検証を役割分担させる |
+| 生成されたコードをそのまま使う | 別AIとテストで疑い、証跡を残してから進める |
+| その場限りの作業 | タスク、設計、レビュー、ログ、引き継ぎを残す |
+| 速いが品質が不安 | 速さと品質管理を両立させる |
 
-## Repository Map
+## 全体像
 
-| File | Purpose |
-|---|---|
-| [docs/full-methodology.md](docs/full-methodology.md) | End-to-end public explanation of the method. |
-| [docs/ai-roles.md](docs/ai-roles.md) | AI roles, review roles, and human responsibilities. |
-| [docs/workflow-gates.md](docs/workflow-gates.md) | Work package status, gates, and phase ownership. |
-| [docs/tool-catalog.md](docs/tool-catalog.md) | Full catalog of scripts and supporting tools, with purpose and rationale. |
-| [docs/review-and-testing.md](docs/review-and-testing.md) | Review/test separation, H/M/L findings, and completion rules. |
-| [docs/evidence-and-handoff.md](docs/evidence-and-handoff.md) | Evidence files, indexes, handoffs, watcher model, and archive rules. |
-| [docs/security-and-disclosure.md](docs/security-and-disclosure.md) | Public disclosure boundary, secret handling, and unsafe publication examples. |
-| [docs/source-map.md](docs/source-map.md) | Sanitized source map for the internal materials used to produce this repository. |
-| [templates/](templates/) | Reusable public templates for START logs, handoffs, reviews, and gate checks. |
-
-## Method in One Flow
+AIを「便利な相談相手」ではなく、開発チームの中の複数の担当者として使います。
 
 ```mermaid
-flowchart LR
-  Request["Request / Work Package"] --> Scope["Scope and owner alignment"]
-  Scope --> Design["Design / Build readiness"]
-  Design --> Build["Build"]
-  Build --> SelfTest["Self Test"]
-  SelfTest --> PreReview["Owner-side third-party pre-review"]
-  PreReview --> FormalReview["Formal third-party review"]
-  FormalReview -->|Rejected| Build
-  FormalReview -->|Approved| WikiClose["Evidence and index closeout"]
-  WikiClose --> UserApproval["Human approval"]
-  UserApproval --> Release["Release"]
+flowchart TB
+  Start["人間<br/>事業判断・優先順位"]
+  Direction["要望・制約をAIへ伝える"]
+  OwnerAI["作るAI<br/>設計・実装・自己テスト"]
+  Evidence["証跡を残す<br/>設計書・テスト結果・ログ・コミット"]
+  ReviewAI["疑うAI<br/>レビュー・差し戻し・品質確認"]
+  Decision["人間<br/>最終判断・承認"]
+
+  Start --> Direction
+  Direction --> OwnerAI
+  OwnerAI --> Evidence
+  Evidence --> ReviewAI
+  ReviewAI -->|問題あり| OwnerAI
+  ReviewAI -->|問題なし| Decision
 ```
 
-## AI Roles at a Glance
+ポイントは、**AIを使うほど、人間が判断できる材料を残すこと**です。AIが作ったものをそのまま信じるのではなく、証拠を残し、別の視点で確認し、人間が最後に判断できる状態にします。
 
-| Role | Typical agent | Responsibility |
+## 誰に向けた資料か
+
+このREADMEは、次のような日本企業・担当者に向けています。
+
+- AIを使ったシステム開発を社内に取り入れたい会社
+- AI開発が本当に業務で使えるのか見極めたい経営者・事業責任者
+- 既存の開発会社や外注先だけではスピードや品質に不安がある会社
+- POS、業務システム、予約、CRM、会計周辺、店舗運用など、現場業務を含むシステムを作りたい会社
+- 「AIで速く作る」だけでなく、レビュー・テスト・証跡まで含めて任せられる人を探している会社
+
+## AI初心者向けの用語
+
+この資料で使う言葉を、最初に簡単に説明します。
+
+| 言葉 | 意味 |
+|---|---|
+| AIエージェント | 指示を受けて、ファイルを読んだり、コードを書いたり、テストを実行したりするAI |
+| Owner AI | 作る担当のAI。設計、実装、自己テストを行う |
+| Review AI | 疑う担当のAI。作ったAIとは別の立場でレビューする |
+| 証跡 | あとから確認できる記録。テスト結果、レビュー記録、コミット、作業ログなど |
+| ゲート | 次の工程へ進んでよいか判断する関門 |
+| Self Test | 作った側が実行する自己テスト。ただし、これだけでは最終承認にしない |
+| Third-party Review | 作っていないAIまたは別プロセスによる第三者レビュー |
+
+## 私が得意なこと
+
+私は、AIを単なるコード生成ツールとしてではなく、**開発プロセス全体を前に進める実務パートナー**として使います。
+
+得意なことは次の通りです。
+
+| 領域 | できること |
+|---|---|
+| 要件整理 | あいまいな業務要望を、画面・API・DB・運用・権限・テストに分解する |
+| 設計 | 業務フロー、状態遷移、データ構造、サービス連携、受け入れ条件を設計する |
+| 実装 | AIを使ってコード作成、修正、リファクタリング、テスト追加を進める |
+| 品質管理 | 作るAIとレビューするAIを分け、指摘・修正・再確認を証跡として残す |
+| 業務理解 | 技術だけでなく、現場運用、役割分担、プライバシー、金銭隣接リスクまで見る |
+| 自動化 | 繰り返し発生する確認作業をスクリプト化し、属人的な確認漏れを減らす |
+| 引き継ぎ | AI間・人間間で作業が途切れないよう、状態と次アクションを短く正確に残す |
+
+## なぜAI開発が得意と言えるのか
+
+AIを使った開発で難しいのは、コードを書かせることではありません。難しいのは、次の4つを同時に成立させることです。
+
+1. 速く作る
+2. 作ったものを疑う
+3. 証拠を残す
+4. 人が最後に判断できる状態にする
+
+私はこの4つを前提に、AIを使った開発の流れを組んでいます。
+
+```mermaid
+flowchart TB
+  Idea["1. 要望・課題"]
+  Design["2. 設計"]
+  Build["3. AIを使って実装"]
+  SelfTest["4. 自己テスト"]
+  Review["5. 別AI/別プロセスでレビュー"]
+  Evidence["6. 証跡整理"]
+  Human["7. 人が最終判断"]
+
+  Idea --> Design
+  Design --> Build
+  Build --> SelfTest
+  SelfTest --> Review
+  Review -->|差し戻し| Build
+  Review -->|承認| Evidence
+  Evidence --> Human
+```
+
+この流れにより、「AIがそれっぽく作っただけ」の状態で終わらせず、開発会社や社内チームが確認できる形にします。
+
+## AI開発で失敗しやすい流れと、私の進め方
+
+AI初心者がつまずきやすいのは、「AIが答えたから正しい」と思ってしまうことです。
+
+```mermaid
+flowchart TB
+  BadStart["AIに作らせる"]
+  BadTrust["そのまま信じる"]
+  BadShip["確認不足で進める"]
+  BadResult["後で<br/>不具合・仕様ズレ・説明不能になる"]
+
+  BadStart --> BadTrust
+  BadTrust --> BadShip
+  BadShip --> BadResult
+```
+
+私の進め方は下の流れです。AIを使うほど、疑う工程を入れます。
+
+```mermaid
+flowchart TB
+  GoodStart["AIに作らせる"]
+  GoodTest["テストする"]
+  GoodReview["別AIで疑う"]
+  GoodEvidence["証跡を残す"]
+  GoodDecision["人が判断する"]
+
+  GoodStart --> GoodTest
+  GoodTest --> GoodReview
+  GoodReview --> GoodEvidence
+  GoodEvidence --> GoodDecision
+```
+
+## 開発で使っているAIの役割
+
+AIには役割を持たせています。1つのAIに全部を任せきるのではなく、作る役・疑う役・整理する役を分けます。
+
+| 役割 | 主な担当 | 目的 |
 |---|---|---|
-| Owner AI | Claude Code or Codex | Build or document the change and produce self-test evidence. |
-| Owner-side pre-reviewer | Separate AI process/role | Review before formal handoff and force all findings to resolution. |
-| Review AI | Usually Codex for Claude-origin work | Perform independent delivery-unit review. |
-| Senior System Consultant | Review role | Check architecture, data, integration, authorization, tests, and operability. |
-| Senior Cabaret Consultant | Review role | Check real field operations, privacy, money-adjacent risk, legal/audit fit, and UX. |
-| User | Human owner | Approve release and business decisions AI cannot own. |
+| Owner AI | Claude Code / Codex | 設計、実装、自己テスト、修正を進める |
+| 事前レビューAI | 別プロセスのAI | 正式レビュー前に、実装者の見落としを拾う |
+| Review AI | 主に Codex | 作っていない立場から、コード・証跡・進捗状態を確認する |
+| Senior System Consultant | レビュー役 | システム構成、API、DB、権限、テスト、運用性を見る |
+| Senior Cabaret Consultant | レビュー役 | 現場運用、顧客/スタッフ導線、プライバシー、金銭・監査リスクを見る |
+| User / 人間 | 最終判断者 | 事業判断、仕様判断、公開・リリース承認を行う |
 
-## What Is Published
+重要なのは、**作ったAIが自分の成果に最終OKを出さない**ことです。AIを使うほど、この分離が必要になります。
 
-This repository publishes:
+```mermaid
+flowchart TB
+  Owner["Owner AI<br/>作る"]
+  Self["Self Test<br/>自分で確認"]
+  Pre["事前レビューAI<br/>正式レビュー前に疑う"]
+  Formal["Review AI<br/>第三者レビュー"]
+  Human["人間<br/>最終判断"]
 
-- The AI role model.
-- The workflow gates.
-- The review and testing separation model.
-- The script/tool catalog and why each tool exists.
-- The evidence and handoff conventions.
-- The public safety and disclosure rules.
-- Reusable templates for teams that want to adopt the method.
+  Owner --> Self
+  Self --> Pre
+  Pre --> Formal
+  Formal -->|差し戻し| Owner
+  Formal -->|承認| Human
+```
 
-This repository does not publish:
+## 品質を守るための考え方
 
-- Customer data.
-- Credentials, tokens, private keys, API keys, or paid LLM keys.
-- Proprietary application source code.
-- Private infrastructure endpoints.
-- Raw internal logs that may contain operational identifiers.
+AI開発では、次のような問題が起きやすくなります。
 
-## License
+- 実行していないテストを、実行したように書いてしまう
+- コードは動きそうだが、業務フローと合っていない
+- 画面はできたが、DBやAPIの契約とずれている
+- レビューでLow扱いにした指摘を、そのまま放置してしまう
+- 進捗管理上は完了なのに、証跡や設計書が古いまま残る
 
-Documentation is released under the Creative Commons Attribution 4.0 International license. See [LICENSE](LICENSE).
+そのため、次のルールで品質を管理しています。
 
+| ルール | 目的 |
+|---|---|
+| 実装とレビューを分離する | 同じAIの思い込みを残さない |
+| High / Medium / Low の全指摘を扱う | Lowでも放置せず、修正・再分類・後続タスク化する |
+| テスト結果を証跡として残す | 「やったつもり」を防ぐ |
+| DBや設計書との差分を確認する | 実装と設計のズレを防ぐ |
+| コンテナやAPIは実機で確認する | 型チェックだけで完了にしない |
+| 最後は人が承認する | AIに最終責任を渡さない |
+
+## どの工程で何を見るか
+
+AI初心者にも分かりやすいように、開発を「作る前」「作る時」「作った後」に分けると、次のようになります。
+
+```mermaid
+flowchart TB
+  A["作る前<br/>要件・設計・受け入れ条件"]
+  B["作る時<br/>実装・テスト追加・差分確認"]
+  C["作った後<br/>レビュー・実機確認・証跡整理"]
+  D["出す前<br/>人が承認・公開判断"]
+
+  A --> B
+  B --> C
+  C --> D
+```
+
+| 工程 | 見ること |
+|---|---|
+| 作る前 | 何を作るか、誰が使うか、どこまでを今回やるか |
+| 作る時 | 設計どおりに実装されているか、テストできる形か |
+| 作った後 | 別視点でレビューしたか、実機で確認したか、証跡が残っているか |
+| 出す前 | 人が判断できる材料が揃っているか |
+
+## このリポジトリで公開しているもの
+
+このリポジトリでは、私が使っているAI開発手法を、会社向けに説明できる形で公開しています。
+
+| ファイル | 内容 |
+|---|---|
+| [docs/full-methodology.md](docs/full-methodology.md) | AI開発手法の全体像 |
+| [docs/ai-roles.md](docs/ai-roles.md) | AIごとの役割分担 |
+| [docs/workflow-gates.md](docs/workflow-gates.md) | 受付からリリースまでのゲート設計 |
+| [docs/tool-catalog.md](docs/tool-catalog.md) | 使用している自動化ツールと目的 |
+| [docs/review-and-testing.md](docs/review-and-testing.md) | レビューとテストの分離方法 |
+| [docs/evidence-and-handoff.md](docs/evidence-and-handoff.md) | 証跡管理とAI間の引き継ぎ |
+| [docs/security-and-disclosure.md](docs/security-and-disclosure.md) | 公開時に出してよい情報・出してはいけない情報 |
+| [templates/](templates/) | 他社でも流用できるテンプレート |
+
+## 会社に提供できる価値
+
+日本の会社がAI開発を導入するとき、単にAIツールを契約するだけでは成果につながりません。必要なのは、AIを使って開発を進める人と、AIの出力を品質管理する仕組みです。
+
+私が提供できる価値は次の通りです。
+
+- AIを使って、設計から実装までの速度を上げる
+- AIの出力をそのまま信じず、レビューと証跡で管理する
+- 業務システムに必要な権限、状態遷移、監査、運用の観点を落とし込む
+- 社内説明や外注管理に使える形で、判断材料を文書化する
+- 開発途中で止まっているタスクを整理し、次に進める状態にする
+- AIを活用した開発体制そのものを整える
+
+## 向いている相談
+
+特に、次のような相談に向いています。
+
+- AIを使って業務システムを作りたい
+- 開発スピードを上げたいが、品質は落としたくない
+- 既存の仕様書やタスクが散らかっていて、どこから進めればよいかわからない
+- AIエージェントを使った開発ルールやレビュー体制を作りたい
+- POS、店舗管理、予約、CRM、会計周辺、権限管理、監査ログなどを含むシステムを作りたい
+- 開発会社に丸投げせず、自社側で判断できる証跡を残したい
+
+## 私のAI開発の特徴
+
+私のAI開発は、次の特徴があります。
+
+- **スピード重視だが、雑に終わらせない**
+- **AIの成果を必ず疑う**
+- **実装だけでなく、設計・レビュー・証跡まで扱う**
+- **技術レビューだけでなく、現場運用レビューも入れる**
+- **人が最後に判断できる資料を残す**
+- **属人的な確認をスクリプト化して再現性を上げる**
+
+AI開発で重要なのは、AIを信じることではなく、AIを使いこなすことです。このリポジトリは、そのために私が実際に使っている方法を公開したものです。
+
+## 公開しないもの
+
+このリポジトリはPR・説明用の公開資料です。次のものは公開していません。
+
+- 顧客情報
+- 認証情報、トークン、秘密鍵、APIキー
+- 有料AI APIの認証情報
+- 個別案件の機密情報
+- 社内インフラの接続情報
+- アプリケーション本体の非公開ソースコード
+- 生ログや個人情報を含む可能性のある記録
+
+## まとめ
+
+私は、AIを使ってシステムを作るだけでなく、**AIを使った開発そのものを管理可能な形にすること**を得意としています。
+
+日本の会社がAI開発を導入するうえで必要なのは、「AIで何か作れる人」ではなく、AIを使いながらも品質・証跡・判断責任を崩さずに開発を進められる人です。
+
+このリポジトリは、その実践方法を公開するための資料です。
+
+## ライセンス
+
+このドキュメントは Creative Commons Attribution 4.0 International で公開しています。詳細は [LICENSE](LICENSE) を参照してください。
