@@ -1,0 +1,26 @@
+name: validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Basic document and secret checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -f README.md
+          test -f docs/full-methodology.md
+          test -f docs/tool-catalog.md
+          if grep -RInE '(gh[opsu]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|(OPENAI_API_KEY|ANTHROPIC_API_KEY|GEMINI_API_KEY|OPENPROJECT_API_KEY)[[:space:]]*=|-----BEGIN (OPENSSH|RSA|EC) PRIVATE KEY-----)' .; then
+            echo "Potential secret pattern found" >&2
+            exit 1
+          fi
+          if grep -RInE '/Users/[^[:space:]]+|192\.168\.|10\.[0-9]+\.[0-9]+\.[0-9]+' README.md docs templates SECURITY.md CONTRIBUTING.md; then
+            echo "Potential private path or private network detail found" >&2
+            exit 1
+          fi
