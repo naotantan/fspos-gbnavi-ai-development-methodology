@@ -1,30 +1,29 @@
-# Source Map
+# 出典整理
 
-This repository was produced from sanitized internal methodology materials current on 2026-06-12.
+このリポジトリは、2026-06-12時点の内部手法資料を、公開できる形に整理して作成しています。
 
-## Internal Material Classes Used
+## 利用した内部資料の種類
 
-| Material class | Used for |
+| 資料の種類 | 利用した内容 |
 |---|---|
-| External quality management explainer | Public narrative, gate explanation, tool category framing. |
-| Operational rule kernel | Role separation, stop conditions, status ownership, safety baseline. |
-| Playbooks | Detailed rules for scripts, review, handoffs, OpenProject state, gates/design, implementation, and containerized completion. |
-| Script README and script usage text | Tool catalog and mode/rationale. |
-| AI handoff template | Public handoff format and autonomy semantics. |
-| Operational indexes/logs | Current process state and examples of evidence discipline, used only in sanitized form. |
+| 外部説明用の品質管理資料 | 公開向けの説明、ゲート説明、ツール分類の整理 |
+| 運用ルールの中核 | 役割分離、停止条件、状態所有、基本的な安全方針 |
+| 運用プレイブック | スクリプト、レビュー、引き継ぎ、OpenProject状態、ゲート・設計、実装、コンテナ完了の詳細ルール |
+| スクリプト説明資料 | ツール一覧、実行モード、使う理由 |
+| AI引き継ぎテンプレート | 公開用の引き継ぎ形式と自律実行範囲 |
+| 運用索引・ログ | 証跡管理の考え方と状態例。ただし公開用に一般化した形のみ |
 
-## Sanitization
+## 公開用の加工
 
-The public files intentionally omit or generalize:
+公開ファイルでは、次を省略または一般化しています。
 
-- Local user home paths.
-- Private hostnames and IP addresses.
-- Credentials and keychain references.
-- Raw work logs.
-- Customer or payroll details.
-- Proprietary source implementation.
+- ローカルユーザーのホームパス
+- 非公開ホスト名とIPアドレス
+- 認証情報とキーチェーン参照
+- 生の作業ログ
+- 顧客、給与、個人に関わる詳細
+- 独自ソースの具体実装
 
-## Naming Note
+## 名称について
 
-The operating materials use FSPOS / GBNavi as the main project names and include FSNavi-labeled work items. This repository uses "FSPOS / GBNavi" as the main title and mentions FSNavi where relevant.
-
+運用資料では、FSPOS / GBNaviを主なプロジェクト名として使い、一部にFSNaviという作業名も含まれます。この公開リポジトリでは、主題を「FSPOS / GBNavi」とし、必要な場所でFSNaviに触れます。

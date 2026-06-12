@@ -1,41 +1,40 @@
-# Gate Checklist
+# ゲート確認チェックリスト
 
-Use this before moving a work item to the next phase.
+作業項目を次工程へ進める前に使います。
 
-## Common Checks
+## 共通確認
 
-- [ ] Current tracker status and gate were re-queried.
-- [ ] Owner AI and Review AI are aligned.
-- [ ] Target document/source commit is identified.
-- [ ] Evidence path is current.
-- [ ] START log exists.
-- [ ] Outcome log will be written.
-- [ ] Indexes are current.
-- [ ] Active handoff inboxes are clean or explicitly blocked.
+- [ ] 現在の進捗状態とゲートを再取得した。
+- [ ] 作るAIと確認するAIがそろっている。
+- [ ] 対象文書またはソースコミットが特定されている。
+- [ ] 証跡パスが現在のものになっている。
+- [ ] STARTログがある。
+- [ ] 結果ログを書く予定がある。
+- [ ] 索引が最新である。
+- [ ] アクティブな引き継ぎ受信箱が空、または明示的にブロックされている。
 
-## Build Readiness
+## 着手準備
 
-- [ ] Parameter sheet exists or N/A reason recorded.
-- [ ] DB-ER/data impact exists or N/A reason recorded.
-- [ ] Service interaction diagram exists or N/A reason recorded.
-- [ ] Dependency diagram exists.
-- [ ] State transition table/diagram exists when lifecycle changes.
-- [ ] Acceptance criteria are clear.
+- [ ] パラメータ表がある、または対象外理由が記録されている。
+- [ ] DB-ER・データ影響がある、または対象外理由が記録されている。
+- [ ] サービス連携図がある、または対象外理由が記録されている。
+- [ ] 依存関係図がある。
+- [ ] ライフサイクルが変わる場合、状態遷移表または図がある。
+- [ ] 受け入れ条件が明確である。
 
-## Self Test to Formal Review
+## 自己テストから正式レビューへ
 
-- [ ] Self Test evidence exists.
-- [ ] Owner-side third-party pre-review exists.
-- [ ] All High/Medium/Low findings are fixed or formally resolved.
-- [ ] Affected checks were re-run.
-- [ ] Review target is frozen by commit/tag.
-- [ ] Tracker, evidence, and handoff all name the same target.
+- [ ] 自己テスト証跡がある。
+- [ ] 作る側の第三者事前レビューがある。
+- [ ] 全ての高・中・低の指摘が修正または正式に解決されている。
+- [ ] 影響する確認を再実行した。
+- [ ] レビュー対象がコミットまたはタグで固定されている。
+- [ ] 進捗管理、証跡、引き継ぎが同じ対象を示している。
 
-## Wiki Close to User Approval
+## 完了同期からユーザー承認へ
 
-- [ ] Formal review is approved or approval-blocked with explicit non-release blocker.
-- [ ] Approval-readiness check passed.
-- [ ] Evidence, target wiki, indexes, and logs are synchronized.
-- [ ] Completed handoffs are archived.
-- [ ] User-visible blockers or follow-up work are linked.
-
+- [ ] 正式レビューが承認済み、またはリリースを止める明示ブロッカー付きの承認待ちである。
+- [ ] 承認準備確認が通っている。
+- [ ] 証跡、対象Wiki、索引、ログが同期されている。
+- [ ] 完了した引き継ぎがアーカイブされている。
+- [ ] ユーザーに見えるブロッカーまたは後続作業がリンクされている。

@@ -1,74 +1,73 @@
-# Tool Catalog
+# ツール一覧
 
-This catalog lists the local automation used by the method. Names are shown as script names so teams can map them to their own tooling.
+この一覧は、この手法で使うローカル自動化を説明するものです。スクリプト名はそのまま示し、導入先のチームが自社の仕組みに置き換えられるようにしています。
 
-## Tool Categories
+## ツールの分類
 
-| Category | Purpose |
+| 分類 | 目的 |
 |---|---|
-| Start and discovery | Make the current state explicit before work starts. |
-| Quality checks | Find evidence drift, gate failure, design/source mismatch, and runtime gaps. |
-| Review and evidence | Standardize review evidence, freeze targets, and enforce handoff readiness. |
-| Development-flow helpers | Automate common flows, currently restricted where safety review requires it. |
-| Handoff and operations | Route work between AI agents, archive completed requests, and monitor inboxes. |
+| 開始・状態把握 | 作業開始前に現在状態を明確にする |
+| 品質確認 | 証跡のズレ、ゲート不備、設計とソースの不一致、実行環境の不足を見つける |
+| レビュー・証跡 | レビュー証跡、固定対象、引き継ぎ準備を標準化する |
+| 開発フロー補助 | よくある流れを補助する。ただし安全レビューが必要なものは制限する |
+| 引き継ぎ・運用 | AI間の作業受け渡し、完了依頼のアーカイブ、受信箱監視を行う |
 
-## Current Script List
+## 現在のスクリプト
 
-| Script | Purpose | Mode | Why it exists |
+| スクリプト | 目的 | 実行モード | 使う理由 |
 |---|---|---|---|
-| `fspos-start-work.sh` | Append a compressed START line. | Write | Prevent invisible work and phase collisions. |
-| `fspos-session-start.sh` | Read session context and optional WP snapshot. | Read | Avoid starting from stale memory. |
-| `fspos-wp-snapshot.sh` | Capture one work package plus related index/log snippets. | Read | Ground long work in current tracker state. |
-| `fspos-wp-context.sh` | Gather handoff/resume context for one WP. | Read | Reduce token load while preserving lookup paths. |
-| `fspos-op-progress.sh` | Summarize work package pipeline state. | Read | Find stalled or active work. |
-| `fspos-next-task-recommend.sh` | Recommend next task from active state. | Read | Keep agents moving without guessing priorities. |
-| `fspos-claim-check.sh` | Detect possible same-WP or same-phase collisions. | Read | Avoid two agents editing/reviewing the same phase. |
-| `fspos-vault-sync-check.sh` | Check vault links, indexes, evidence, and inbox state. | Read | Make stale operational records a visible failure. |
-| `fspos-review-gate-check.sh` | Validate review request readiness. | Read | Block review requests without current self-test, pre-review, and H/M/L handling. |
-| `fspos-er-sync-check.sh` | Compare DB schema/migration state with ER authority. | Read | Prevent database truth from drifting from design authority. |
-| `fspos-oss-adoption-check.sh` | Check OSS adoption/defer decisions. | Read | Force explicit choices for auth, validation, storage, observability, integrations, and similar domains. |
-| `fspos-approval-readiness.sh` | Decide whether User Approval is ready. | Read | Stop release when evidence is scattered or incomplete. |
-| `fspos-container-selftest.sh` | Print or run container runtime checks. | Read or run | Prevent typecheck-only completion for runtime work. |
-| `fspos-op-sync-dryrun.sh` | Dry-run work tracker field updates. | Dry-run or write with explicit apply | Avoid malformed custom-field writes. |
-| `fspos-evidence-template.sh` | Generate evidence templates. | Write | Standardize frontmatter and review sections. |
-| `fspos-pre-handoff.sh` | Check readiness before handoff. | Read | Keep draft self-tests from becoming formal evidence. |
-| `fspos-review-freeze.sh` | Freeze review target and prepare request materials. | Write | Prevent moving-target reviews. |
-| `fspos-handoff-generate.sh` | Generate compressed AI handoff files. | Write | Keep handoffs short, exact, and machine-readable. |
-| `fspos-handoff-archive.sh` | Archive completed handoffs. | Dry-run or write with explicit apply | Keep active inboxes actionable. |
-| `fspos-vault-log-rotate.sh` | Rotate large startup/log files into archive snapshots. | Dry-run by default | Keep startup context compact without losing history. |
-| `fspos-quality-metrics.sh` | Summarize workflow quality metrics. | Read | Detect repeated rejection causes and drift patterns. |
-| `fspos-state-sync-audit.sh` | Audit tracker, target, evidence, and request synchronization. | Read | Catch stale state across systems. |
-| `fspos-watch-to-claude-code.sh` | Watch Claude Code-bound handoff inbox. | Watch/read | Notify humans without starting AI automatically. |
-| `fspos-watch-to-codex.sh` | Watch Codex-bound handoff inbox. | Watch/read | Notify humans without starting AI automatically. |
-| `start-handoff-watchers.sh` | Start both handoff watchers. | Run | Operational convenience for semi-automatic routing. |
-| `stop-handoff-watchers.sh` | Stop watcher processes. | Run | Cleanly end watcher sessions. |
+| `fspos-start-work.sh` | 圧縮されたSTART行を追記する | 書き込み | 見えない作業や工程衝突を防ぐ |
+| `fspos-session-start.sh` | セッション文脈と必要な作業項目スナップショットを読む | 読み取り | 古い記憶から開始しない |
+| `fspos-wp-snapshot.sh` | 1つの作業項目と関連する索引・ログ断片を取得する | 読み取り | 長い作業を現在の進捗状態に固定する |
+| `fspos-wp-context.sh` | 1つの作業項目の引き継ぎ・再開文脈を集める | 読み取り | 参照先を保ちながらトークン消費を減らす |
+| `fspos-op-progress.sh` | 作業項目の進行状態を要約する | 読み取り | 停滞中または進行中の作業を見つける |
+| `fspos-next-task-recommend.sh` | 現在状態から次の作業を提案する | 読み取り | 優先順位を推測で決めない |
+| `fspos-claim-check.sh` | 同じ作業項目や同じ工程での衝突を検出する | 読み取り | 複数AIが同じ工程を編集・レビューしないようにする |
+| `fspos-vault-sync-check.sh` | 保管庫リンク、索引、証跡、受信箱状態を確認する | 読み取り | 古い運用記録を見える失敗にする |
+| `fspos-review-gate-check.sh` | レビュー依頼の準備状態を確認する | 読み取り | 最新の自己テスト、事前レビュー、指摘対応なしの依頼を止める |
+| `fspos-er-sync-check.sh` | DBスキーマ・マイグレーションとER正本を比較する | 読み取り | DBの実態と設計正本のズレを防ぐ |
+| `fspos-oss-adoption-check.sh` | OSS採用または見送り判断を確認する | 読み取り | 認証、検証、保存、監視、連携などの選択を明示する |
+| `fspos-approval-readiness.sh` | ユーザー承認へ進めるか判定する | 読み取り | 証跡が散らかった状態でリリースしない |
+| `fspos-container-selftest.sh` | コンテナ実行環境の確認を表示または実行する | 読み取りまたは実行 | 実行環境が必要な作業を型チェックだけで終えない |
+| `fspos-op-sync-dryrun.sh` | 作業管理フィールド更新を事前確認する | 事前確認、または明示適用時のみ書き込み | カスタムフィールド更新の誤りを避ける |
+| `fspos-evidence-template.sh` | 証跡テンプレートを生成する | 書き込み | 前提情報とレビュー項目を標準化する |
+| `fspos-pre-handoff.sh` | 引き継ぎ前の準備状態を確認する | 読み取り | ドラフトの自己テストが正式証跡になることを防ぐ |
+| `fspos-review-freeze.sh` | レビュー対象を固定し依頼材料を整える | 書き込み | 動く標的へのレビューを防ぐ |
+| `fspos-handoff-generate.sh` | 圧縮されたAI引き継ぎを生成する | 書き込み | 引き継ぎを短く、正確に、機械可読にする |
+| `fspos-handoff-archive.sh` | 完了した引き継ぎをアーカイブする | 事前確認、または明示適用時のみ書き込み | アクティブ受信箱を実行可能な依頼だけに保つ |
+| `fspos-vault-log-rotate.sh` | 大きな起動用ファイルやログをアーカイブへ回転する | 既定は事前確認 | 履歴を失わずに起動文脈を小さく保つ |
+| `fspos-quality-metrics.sh` | ワークフロー品質指標を要約する | 読み取り | 反復する差し戻し原因やズレを見つける |
+| `fspos-state-sync-audit.sh` | 進捗、対象、証跡、依頼の同期を監査する | 読み取り | 複数システム間の古い状態を検出する |
+| `fspos-watch-to-claude-code.sh` | Claude Code向け引き継ぎ受信箱を監視する | 監視・読み取り | AIを自動起動せず、人間へ通知する |
+| `fspos-watch-to-codex.sh` | Codex向け引き継ぎ受信箱を監視する | 監視・読み取り | AIを自動起動せず、人間へ通知する |
+| `start-handoff-watchers.sh` | 両方の引き継ぎ監視を開始する | 実行 | 半自動ルーティングの運用を楽にする |
+| `stop-handoff-watchers.sh` | 監視プロセスを停止する | 実行 | 監視セッションをきれいに終了する |
 
-## Restricted Development-Flow Scripts
+## 制限付きの開発フロー補助
 
-These scripts can help with common flows, but the method treats them conservatively. They are not allowed to bypass evidence, pre-review, or formal review requirements.
+次のスクリプトは共通フローの補助に使えますが、証跡、事前レビュー、正式レビューを省略するためには使いません。
 
-| Script | Purpose | Restriction |
+| スクリプト | 目的 | 制限 |
 |---|---|---|
-| `fspos-dev-flow.sh` | Standard development-flow entry. | Dry-run/read-only until independently re-approved. |
-| `fspos-selftest-generate.sh` | Draft self-test evidence. | Draft only; every claimed command must actually run. |
-| `fspos-codex-request-create.sh` | Draft formal Codex request. | Must not create requests from Self Test alone. |
-| `fspos-codex-fix-cycle.sh` | Support fix/re-review cycle. | Must preserve owner pre-review and H/M/L resolution. |
-| `fspos-eval-commit.sh` | Record evaluation results. | Does not replace test or review evidence. |
-| `fspos-er-sync-update.sh` | Help update ER authority. | Must be followed by ER sync check and manual review. |
-| `fspos-op-chain-transition.sh` | Chain tracker transitions. | Requires fresh status/schema/lockVersion and post-query. |
+| `fspos-dev-flow.sh` | 標準開発フローの入り口 | 独立レビューで再承認されるまで読み取り・事前確認のみ |
+| `fspos-selftest-generate.sh` | 自己テスト証跡の下書き | 下書きのみ。書いたコマンドは実際に実行する必要がある |
+| `fspos-codex-request-create.sh` | Codex正式レビュー依頼の下書き | 自己テストだけから依頼を作ってはいけない |
+| `fspos-codex-fix-cycle.sh` | 修正・再レビューの流れを補助する | 作る側の事前レビューと指摘解決を省略しない |
+| `fspos-eval-commit.sh` | 評価結果を記録する | テストやレビュー証跡の代わりにはならない |
+| `fspos-er-sync-update.sh` | ER正本更新を補助する | ER同期チェックと人間・レビュー確認が必要 |
+| `fspos-op-chain-transition.sh` | 作業管理の連続遷移を補助する | 最新の状態、スキーマ、lockVersion、遷移後再取得が必要 |
 
-## Non-Script Tools
+## スクリプト以外のツール
 
-| Tool | Purpose | Why it is used |
+| ツール | 目的 | 使う理由 |
 |---|---|---|
-| `rg` | Fast file and text search. | Reduces context cost and speeds evidence discovery. |
-| `git` | Source versioning, branches, tags, freeze points. | Makes review targets reproducible. |
-| `gh` | GitHub authentication and publication. | Publishes public documentation and verifies remote state. |
-| Typecheck/build tools | Static correctness and build integrity. | Catch code-level breakage before runtime checks. |
-| Test runners | Unit/integration tests. | Prove expected behavior with repeatable commands. |
-| Docker/compose | Runtime verification. | Prove containerized services actually start and respond. |
-| OpenProject API | Work package state management. | Avoid manual UI drift and preserve machine-readable status. |
-| Obsidian Markdown | Operational knowledge base. | Human-readable but linkable evidence and handoff storage. |
-| Keycloak/OpenFGA | Auth/policy architecture baseline. | Avoid ad hoc production RBAC expansion. |
-| Zod | API validation baseline. | Keep changed API validation explicit and testable. |
-
+| `rg` | 高速なファイル・テキスト検索 | 文脈コストを下げ、証跡探索を速くする |
+| `git` | バージョン管理、ブランチ、タグ、固定点 | レビュー対象を再現可能にする |
+| `gh` | GitHub認証と公開 | 公開文書を配信し、リモート状態を確認する |
+| 型チェック・ビルドツール | 静的な正しさとビルド整合性 | 実行前にコードレベルの破損を見つける |
+| テストランナー | 単体・結合テスト | 期待する挙動を再現可能なコマンドで確認する |
+| Docker / compose | 実行環境の確認 | コンテナ化されたサービスが実際に起動し応答することを示す |
+| OpenProject API | 作業項目の状態管理 | 手作業UIのズレを避け、機械可読な状態を保つ |
+| Obsidian Markdown | 運用ナレッジベース | 人間が読めてリンクできる証跡・引き継ぎ置き場にする |
+| Keycloak / OpenFGA | 認証・ポリシー構成の基準 | 本番権限を場当たり的な内部RBACで広げない |
+| Zod | API検証の基準 | 変更したAPI入力を明示的かつテスト可能にする |

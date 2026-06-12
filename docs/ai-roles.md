@@ -1,62 +1,61 @@
-# AI Roles
+# AIの役割分担
 
-This method treats AI agents as accountable process roles. A single product name does not automatically define the role; the role is defined by ownership, phase, and evidence.
+この手法では、AIエージェントを責任ある工程担当として扱います。製品名だけで役割が決まるわけではありません。どの工程を担当し、どの証跡を持つかで役割を決めます。
 
-## Role Matrix
+## 役割表
 
-| Role | Typical tool | Main responsibility | Cannot do |
+| 役割 | 主なツール | 主な責任 | してはいけないこと |
 |---|---|---|---|
-| Owner AI | Claude Code or Codex | Build source or documents, run self-tests, fix findings, prepare evidence. | Give final approval for its own work. |
-| Owner-side pre-reviewer | Separate AI process, often a fresh high-capability model context | Review owner output before formal review. | Replace formal third-party review. |
-| Review AI | Usually Codex for Claude-origin work | Formal delivery-unit review. | Approve work it materially implemented unless a separate reviewer verifies that delta. |
-| Senior System Consultant | Review persona/role | Architecture, data, API, auth, tests, runtime, release safety. | Ignore business workflow and field risk. |
-| Senior Cabaret Consultant | Review persona/role | Store operations, customer/cast flow, privacy, money-adjacent and legal/audit risk. | Treat technical passing checks as business acceptance. |
-| Closer | Assigned AI or user process | Wiki Close, evidence sync, index sync, archive checks. | Move to human approval without evidence alignment. |
-| User | Human owner | Business decisions, final approval, release authorization. | Delegate final accountability to AI. |
+| 作るAI | Claude Code または Codex | ソースや文書を作り、自己テストを行い、指摘を修正し、証跡を整える | 自分の成果に最終承認を出す |
+| 作る側の事前レビュー | 別AIプロセス、または新しい高性能モデル文脈 | 正式レビュー前に成果物を確認する | 正式な第三者レビューを置き換える |
+| 確認するAI | 主に Codex | 納品単位の正式レビューを行う | 自分が実質的に実装した差分を、別確認なしで承認する |
+| システム専門レビュー | レビューの視点・役割 | 構成、データ、API、認証認可、テスト、実行環境、リリース安全性を見る | 業務フローや現場リスクを無視する |
+| 業務専門レビュー | レビューの視点・役割 | 店舗運用、顧客・スタッフ導線、プライバシー、金銭隣接・監査リスクを見る | 技術チェック合格だけで業務受入とみなす |
+| 完了同期担当 | 指定されたAIまたは人間のプロセス | 証跡同期、索引同期、アーカイブ確認を行う | 証跡がそろわないまま人間承認へ進める |
+| ユーザー | 人間の責任者 | 業務判断、最終承認、リリース許可を行う | 最終責任をAIへ委ねる |
 
 ## Claude Code
 
-Claude Code is commonly used as the Owner AI for implementation-heavy work because it is effective at source edits, local refactoring, and multi-file changes. In this method it must:
+Claude Codeは、多数のファイル編集、リファクタリング、実装を伴う作業で、作るAIとして使いやすいツールです。この手法では、次を必ず行います。
 
-- Read current operational rules before work.
-- Record a START line before non-trivial work.
-- Work from the active source root and current work package.
-- Produce real self-test evidence.
-- Arrange owner-side third-party pre-review before formal review.
-- Fix or resolve all findings, including Low.
-- Hand off to Codex or another Review AI only after evidence is ready.
+- 作業前に現在の運用ルールを読む。
+- 重要な作業の前にSTARTログを残す。
+- 現在のソースルートと作業項目を起点にする。
+- 実際に実行した自己テスト証跡を作る。
+- 正式レビュー前に、作る側の第三者事前レビューを手配する。
+- 低い指摘を含めて、全指摘を修正または正式に解決する。
+- 証跡がそろってから、Codexまたは別の確認AIへ渡す。
 
-If Claude Code performs a review role for business-domain work, the evidence must confirm that a high-capability review model was used, and the review must include Senior System Consultant and Senior Cabaret Consultant sections.
+Claude Codeが業務ドメインのレビュー役を担当する場合は、高性能レビュー用モデルを使ったことを証跡に残し、システム専門レビューと業務専門レビューの両方を含めます。
 
 ## Codex
 
-Codex is commonly used as the formal Review AI for Claude-origin work and can also be an Owner AI when explicitly assigned. In formal review it checks the full delivery unit:
+Codexは、Claude Code起点の作業に対する正式な確認AIとして使うことが多いです。明示的に割り当てた場合は、作るAIとしても使えます。正式レビューでは、次を納品単位で確認します。
 
-- Source or document delta.
-- Runtime evidence.
-- Self Test evidence.
-- Owner-side pre-review evidence.
-- Work tracker status/gate/evidence path.
-- Vault/index/log synchronization.
-- Handoff archive state.
-- Handling of High/Medium/Low findings.
-- Process gaps, stale evidence, and script weakness.
+- ソースまたは文書の差分
+- 実行環境の証跡
+- 自己テスト証跡
+- 作る側の事前レビュー証跡
+- 作業管理の状態、ゲート、証跡パス
+- 保管庫、索引、ログの同期
+- 引き継ぎのアーカイブ状態
+- 高・中・低の指摘の扱い
+- 手順の穴、古い証跡、スクリプトの弱さ
 
-When Codex approves a Claude-origin request and more work remains, it creates the next Claude Code handoff in the same closeout unit. If no next action exists, the reason is recorded.
+CodexがClaude Code起点の依頼を承認し、まだ続きの作業がある場合は、同じ完了単位で次のClaude Code向け引き継ぎを作ります。次のアクションがない場合は、その理由を記録します。
 
-## Reviewer Direct Fix Rule
+## レビュー担当による直接修正
 
-A reviewer may fix only narrow administrative drift in the same review evidence, such as a link correction or index reference. That is a `reviewer-admin correction`.
+レビュー担当は、リンク修正や索引参照の補正など、狭い管理上のズレだけを同じレビュー証跡内で直せます。この扱いを `reviewer-admin correction` と呼びます。
 
-If the reviewer changes source, tests, schema, migration, API behavior, infrastructure, business logic, acceptance meaning, workflow-script logic, or tracker status/gate logic, it becomes a `reviewer-applied fix`. The reviewer is now an implementer for that delta, and another independent reviewer or user-designated process must verify it before completion.
+ソース、テスト、スキーマ、マイグレーション、API挙動、インフラ、業務ロジック、受け入れ条件、ワークフロー用スクリプト、進捗状態・ゲートの意味を変える場合は、`reviewer-applied fix` です。この場合、レビュー担当はその差分の実装者になるため、別の第三者レビューまたはユーザー指定プロセスによる確認が必要です。
 
-## Human Role
+## 人間の役割
 
-The human owner is not a rubber stamp. Human approval is required for:
+人間の責任者は、形式的な承認印ではありません。次は人間の承認が必要です。
 
-- Release.
-- Business or functional-spec decisions.
-- Risk acceptance.
-- External publication.
-- Unblocking when AI cannot safely infer intent.
-
+- リリース
+- 業務または機能仕様の判断
+- リスク受容
+- 外部公開
+- AIが安全に推定できない判断の解除

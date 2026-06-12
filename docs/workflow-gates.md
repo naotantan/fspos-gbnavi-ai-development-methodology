@@ -1,56 +1,55 @@
-# Workflow Gates
+# ワークフローゲート
 
-The workflow is built around explicit gates and phase ownership. A work item does not advance because an AI says it is done; it advances because the required evidence exists and the tracker state matches reality.
+この手法は、明示的なゲートと工程ごとの担当権限を前提にします。AIが「終わった」と言ったから進むのではなく、必要な証跡があり、進捗管理の状態が現実と一致しているときだけ次へ進みます。
 
-## Status and Gate Model
+## 状態とゲートの考え方
 
-| Phase | Typical status | Typical gate | Owner | Required evidence |
+| 工程 | 代表的な状態 | 代表的なゲート | 担当 | 必要な証跡 |
 |---|---|---|---|---|
-| Intake | New / Backlog | none or G0 Scope | User or triage owner | Request exists. |
-| Scope | Scoped | G0 Scope | Owner AI | F-ID, owner, review owner, target wiki, evidence path. |
-| Design | In specification / Design | G1 Design | Owner AI | Design direction and acceptance criteria. |
-| Build readiness | Design Ready | G2 Build | Owner AI | Parameter sheet, ER/data impact, service diagram, dependency diagram, state transition coverage or N/A reasons. |
-| Build | Build / In progress | G2 Build | Owner AI | Source/document delta. |
-| Self Test | Self Test | G2 Build | Owner AI | Commands, results, runtime checks where applicable. |
-| Formal review | Third-party Review | G2 Build or review gate | Review AI | H/M/L review evidence and resolution. |
-| Wiki Close | Wiki Close | G5 Wiki Close | Closer | Evidence, indexes, handoffs, tracker state aligned. |
-| Approval | User Approval | G5 | User | Approval readiness and human decision. |
-| Release | Released | G6 | User/release owner | Release evidence and approval record. |
+| 受付 | 新規・未整理 | 範囲確定前 | ユーザーまたは整理担当 | 依頼が存在する |
+| 範囲確定 | 範囲確定済み | 範囲ゲート | 作るAI | F-ID、担当、レビュー担当、対象文書、証跡パス |
+| 設計 | 仕様検討中・設計中 | 設計ゲート | 作るAI | 設計方針と受け入れ条件 |
+| 着手準備 | 着手準備完了 | 実装ゲート | 作るAI | パラメータ表、ER・データ影響、サービス図、依存図、状態遷移、または対象外理由 |
+| 実装 | 実装中 | 実装ゲート | 作るAI | ソースまたは文書の差分 |
+| 自己テスト | 自己テスト中 | 実装ゲート | 作るAI | 実行コマンド、結果、必要な実行環境確認 |
+| 正式レビュー | 第三者レビュー中 | レビューゲート | 確認するAI | 高・中・低のレビュー証跡と解決内容 |
+| 完了同期 | 完了同期中 | 完了同期ゲート | 完了同期担当 | 証跡、索引、引き継ぎ、進捗状態の一致 |
+| 承認 | ユーザー承認待ち | 承認ゲート | ユーザー | 承認準備と人間の判断 |
+| リリース | リリース済み | リリースゲート | ユーザーまたはリリース担当 | リリース証跡と承認記録 |
 
-## Build Readiness Minimum
+## 着手準備の最低条件
 
-Feature implementation cannot start from a thin scope note alone. Before Build, the target wiki or design documents must include:
+機能実装は、薄い範囲メモだけでは開始しません。実装前に、対象Wikiまたは設計書に次を用意します。
 
-- Parameter sheet.
-- DB-ER diagram or explicit no-data-impact reason.
-- Microservice interaction diagram or explicit N/A reason.
-- Dependency diagram.
-- State transition table or diagram when lifecycle status changes.
-- Acceptance criteria and test approach.
+- パラメータ表
+- DB-ER図、またはデータ影響なしの明示理由
+- マイクロサービス連携図、または対象外理由
+- 依存関係図
+- ライフサイクル状態が変わる場合の状態遷移表または図
+- 受け入れ条件とテスト方針
 
-## Work Locking
+## 作業ロック
 
-Open work phases are locked:
+進行中の工程はロックされます。
 
-- Build, In progress, and Self Test belong to Owner AI.
-- Third-party Review belongs to Review AI.
-- Wiki Close belongs to the closer.
-- User Approval belongs to the user.
+- 実装中・自己テスト中は作るAIの担当です。
+- 第三者レビュー中は確認するAIの担当です。
+- 完了同期中は完了同期担当の担当です。
+- ユーザー承認待ちはユーザーの担当です。
 
-Chat can express intent to reassign, but the operational assignment is not complete until the handoff, index, and tracker fields are aligned or a `pending-owner-sync` blocker is recorded.
+チャットで担当変更の意図を示すことはできます。ただし、運用上の担当変更は、引き継ぎ、索引、進捗管理フィールドがそろうか、`pending-owner-sync` ブロッカーを記録してから有効になります。
 
-## Stop Conditions
+## 停止条件
 
-The workflow stops or records a blocker when:
+次の場合は、作業を止めるかブロッカーを記録します。
 
-- Required evidence is missing.
-- Tracker status and evidence disagree.
-- Secrets or private data may be exposed.
-- Runtime is not aligned.
-- A locked phase is owned by someone else.
-- A required review or test confirmation cannot be separated.
-- User/business decision is required.
-- A completion claim would leave stale indexes, handoffs, or documents.
+- 必要な証跡がない。
+- 進捗状態と証跡が食い違っている。
+- 秘密情報や非公開データが露出する可能性がある。
+- 実行環境がそろっていない。
+- ロック中の工程を別担当が持っている。
+- 必要なレビューまたはテスト確認を分離できない。
+- ユーザーまたは業務判断が必要である。
+- 完了宣言すると、古い索引、引き継ぎ、文書が残る。
 
-Blocked does not mean silent abandonment. The blocker is recorded, a compact choice-list is provided when the user must decide, and other actionable work can continue if it is independent.
-
+ブロックは放置を意味しません。ブロッカーを記録し、ユーザー判断が必要な場合は短い選択肢を示します。独立して進められる別作業があれば継続できます。

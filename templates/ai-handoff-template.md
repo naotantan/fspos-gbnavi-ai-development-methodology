@@ -1,4 +1,4 @@
-# AI Handoff Template
+# AI引き継ぎテンプレート
 
 ```yaml
 ---
@@ -22,5 +22,4 @@ AUTONOMY: full
 EVIDENCE: `<evidence>` `<request>` `<log>`; no pasted logs; link full details.
 ```
 
-`AUTONOMY: full` means the receiver executes `NEXT` end-to-end within its own guardrails and stops only for explicit stop conditions or business decisions.
-
+`AUTONOMY: full` は、受け取ったAIが自分のガードレール内で `NEXT` を最後まで実行するという意味です。明示された停止条件または業務判断が必要な場合だけ止まります。

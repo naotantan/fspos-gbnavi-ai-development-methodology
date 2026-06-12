@@ -1,8 +1,8 @@
-# Review Evidence Template
+# レビュー証跡テンプレート
 
 ```yaml
 ---
-title: <review title>
+title: <レビュータイトル>
 status: pending
 created: YYYY-MM-DD
 wp: <n|none>
@@ -16,39 +16,38 @@ low: 0
 ---
 ```
 
-## Scope
+## 範囲
 
-- Target:
-- Commit/document version:
-- Work package status/gate:
-- Evidence reviewed:
-- Out of scope:
+- 対象:
+- コミットまたは文書バージョン:
+- 作業項目の状態・ゲート:
+- 確認した証跡:
+- 対象外:
 
-## Checks Reviewed
+## 確認した項目
 
-| Check | Evidence | Result |
+| 確認 | 証跡 | 結果 |
 |---|---|---|
-| Self Test | `<path>` | PASS/FAIL/MISSING |
-| Owner-side pre-review | `<path>` | PASS/FAIL/MISSING |
-| Typecheck/build/tests | `<command/result>` | PASS/FAIL/MISSING |
-| Runtime/container | `<command/result or N/A>` | PASS/FAIL/MISSING/N/A |
-| Tracker/vault/index sync | `<command/result>` | PASS/FAIL/MISSING |
+| 自己テスト | `<path>` | PASS / FAIL / MISSING |
+| 作る側の事前レビュー | `<path>` | PASS / FAIL / MISSING |
+| 型チェック・ビルド・テスト | `<command/result>` | PASS / FAIL / MISSING |
+| 実行環境・コンテナ | `<command/result or N/A>` | PASS / FAIL / MISSING / N/A |
+| 進捗管理・保管庫・索引同期 | `<command/result>` | PASS / FAIL / MISSING |
 
-## Senior System Consultant Findings
+## システム専門レビューの指摘
 
-| ID | Severity | Finding | Required fix | Resolution |
+| ID | 重要度 | 指摘 | 必要な修正 | 解決内容 |
 |---|---|---|---|---|
-| SYS-001 | High/Medium/Low |  |  |  |
+| SYS-001 | 高 / 中 / 低 |  |  |  |
 
-## Senior Cabaret Consultant Findings
+## 業務専門レビューの指摘
 
-| ID | Severity | Finding | Required fix | Resolution |
+| ID | 重要度 | 指摘 | 必要な修正 | 解決内容 |
 |---|---|---|---|---|
-| CAB-001 | High/Medium/Low |  |  |  |
+| CAB-001 | 高 / 中 / 低 |  |  |  |
 
-## Verdict
+## 判定
 
-- Result: APPROVED / REJECTED / APPROVED-BLOCKED
-- Residual risk:
-- Next action:
-
+- 結果: APPROVED / REJECTED / APPROVED-BLOCKED
+- 残るリスク:
+- 次アクション:

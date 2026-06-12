@@ -1,11 +1,10 @@
-# Contributing
+# コントリビューション
 
-Contributions should improve the public method without adding private operational details.
+このリポジトリへの変更は、非公開の運用情報を増やさず、公開できるAI開発手法を改善するものにしてください。
 
-Before opening a pull request:
+Pull Requestを作成する前に、次を確認してください。
 
-- Keep examples generic.
-- Do not include personal paths, private hostnames, credentials, customer data, or raw logs.
-- Add or update templates when the method changes.
-- Preserve role separation: process improvements should not weaken independent review or human approval.
-
+- 例は一般化する。
+- 個人パス、非公開ホスト名、認証情報、顧客情報、生ログを含めない。
+- 手法が変わる場合は、必要に応じてテンプレートも追加または更新する。
+- 役割分離を維持する。手順改善によって、独立レビューや人間承認を弱めない。

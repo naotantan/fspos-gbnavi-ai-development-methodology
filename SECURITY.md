@@ -1,12 +1,11 @@
-# Security
+# セキュリティ
 
-Do not open public issues or pull requests containing secrets, private customer data, payroll data, or infrastructure credentials.
+秘密情報、非公開の顧客情報、給与情報、インフラ認証情報を含む公開IssueやPull Requestは作成しないでください。
 
-If you find a secret in this repository:
+このリポジトリ内で秘密情報を見つけた場合は、次のように扱います。
 
-1. Do not quote the value in an issue.
-2. Report the file path and line number privately to the repository owner.
-3. Assume the credential must be rotated.
+1. Issue本文などに値を引用しない。
+2. ファイルパスと行番号だけを、リポジトリ所有者へ非公開で連絡する。
+3. 該当する認証情報は、ローテーションが必要なものとして扱う。
 
-The repository is intended to contain process documentation only.
-
+このリポジトリは、手法とプロセス文書だけを公開することを目的としています。

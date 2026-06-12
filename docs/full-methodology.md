@@ -1,189 +1,188 @@
-# Full Methodology
+# AI開発手法の全体像
 
-This document explains the full AI-assisted development method used for FSPOS / GBNavi work. It is based on the external quality management explainer and the current operating rules, rewritten for public disclosure.
+この文書は、FSPOS / GBNaviで実際に使っているAI活用型の開発手法を、公開できる形に整理したものです。元になっているのは、品質管理の説明資料と現在の運用ルールです。
 
-## 1. Why This Method Exists
+## 1. この手法が必要な理由
 
-AI coding agents are fast and useful, but they are not a substitute for delivery control. The main risks are:
+AIコーディングエージェントは速くて便利です。ただし、納品管理の代わりにはなりません。主なリスクは次の通りです。
 
-- A builder accepts its own flawed work.
-- A test result is claimed without being run.
-- A review only checks source code and misses evidence, state, or handoff drift.
-- A low-severity finding is left as vague future work.
-- A work item moves forward while design, source, evidence, and tracker status disagree.
+- 作ったAIが、自分の成果をそのまま正しいと判断してしまう。
+- 実行していないテストを、実行したように扱ってしまう。
+- レビューがコードだけを見て、証跡、進捗状態、引き継ぎのズレを見落とす。
+- 低い重要度の指摘が、あいまいな後回しとして残る。
+- 設計、コード、証跡、進捗管理の状態が食い違ったまま次工程へ進む。
 
-The method answers those risks with four constraints:
+この手法では、次の4つでリスクを抑えます。
 
-1. Separate builder, reviewer, and final approver roles.
-2. Require durable evidence for every gate.
-3. Use scripts for repeatable checks instead of handwritten memory.
-4. Treat mismatched state as unfinished work.
+1. 作る担当、確認する担当、最終承認する担当を分ける。
+2. 各ゲートで、後から確認できる証跡を必須にする。
+3. 繰り返す確認は記憶や手作業ではなく、スクリプトで実行する。
+4. 状態の食い違いは、完了ではなく未完了として扱う。
 
-## 2. Main Systems
+## 2. 主な仕組み
 
-| System | Purpose |
+| 仕組み | 目的 |
 |---|---|
-| Git host | Source-control truth for application code. |
-| OpenProject | Work package backlog and phase lock source of truth. |
-| Obsidian vault | Operational notes, design drafts, indexes, logs, handoffs, and review evidence. |
-| Local scripts | Deterministic guardrails for start logs, snapshots, gate checks, evidence, handoffs, and sync checks. |
-| Container runtime | Real app/runtime verification for containerized, DB, API, and infrastructure-facing work. |
-| AI agents | Implementation, pre-review, formal review, and handoff execution. |
+| Gitホスト | アプリケーションコードの正本を管理する |
+| OpenProject | 作業項目、進捗、担当フェーズのロックを管理する |
+| Obsidian保管庫 | 運用メモ、設計ドラフト、索引、ログ、引き継ぎ、レビュー証跡を管理する |
+| ローカルスクリプト | 開始ログ、状態確認、ゲート確認、証跡、引き継ぎ、同期確認を再現可能にする |
+| コンテナ実行環境 | DB、API、インフラを含む作業で、実際に動くことを確認する |
+| AIエージェント | 実装、事前レビュー、正式レビュー、引き継ぎ実行を担当する |
 
-Public adopters can replace these systems with equivalents. The important property is not the brand of each tool, but the separation of responsibilities.
+導入先では、これらを同じ製品で揃える必要はありません。重要なのは、ツール名ではなく、責任を分けて証跡を残すことです。
 
-## 3. Nine Delivery Gates
+## 3. 9つの納品ゲート
 
-| Gate | Meaning | Required proof |
+| ゲート | 意味 | 必要な証拠 |
 |---|---|---|
-| Backlog | Work exists and has a reason. | Work package, issue, or explicit request. |
-| Scoped | Target, owner, review owner, and evidence path are known. | Status snapshot and target document/link. |
-| Design | Design direction and acceptance criteria are drafted. | Design or Build-readiness artifact. |
-| Design Ready | Build can start. | Parameter sheet, ER/data impact, service interaction, dependency, and state-transition coverage, or explicit not-applicable reasons. |
-| Build | Owner AI implements or updates the artifact. | Commit or document delta. |
-| Self Test | Owner AI proves the work locally. | Commands, results, runtime checks where applicable. |
-| Third-party Review | A non-builder reviews the delivery unit. | H/M/L findings, fixes, re-checks, final verdict. |
-| Wiki Close | Evidence, tracker state, indexes, and handoffs are synchronized. | Sync checks, archive state, approval-readiness evidence. |
-| User Approval / Released | Human approval and release. | Human approval record and release evidence. |
+| 受付 | 作業が存在し、理由がある | 作業項目、課題、または明示的な依頼 |
+| 範囲確定 | 対象、担当、レビュー担当、証跡の置き場が分かる | 状態スナップショットと対象文書・リンク |
+| 設計 | 設計方針と受け入れ条件がある | 設計または着手準備資料 |
+| 着手準備完了 | 実装に入れる | パラメータ表、データ影響、サービス連携、依存関係、状態遷移、または対象外理由 |
+| 実装 | 作るAIが成果物を更新する | コミットまたは文書差分 |
+| 自己テスト | 作るAIが自分で確認する | 実行コマンド、結果、必要な実機確認 |
+| 第三者レビュー | 作っていない担当が納品単位で確認する | 高・中・低の指摘、修正、再確認、最終判定 |
+| 完了同期 | 証跡、進捗、索引、引き継ぎがそろう | 同期チェック、アーカイブ状態、承認準備証跡 |
+| ユーザー承認・リリース | 人間が承認し、公開または出荷する | 承認記録とリリース証跡 |
 
-## 4. Review Layers
+## 4. レビューの層
 
-The method uses three review layers.
+この手法では、レビューを3層に分けます。
 
-| Layer | Actor | What it catches |
+| 層 | 担当 | 見つけるもの |
 |---|---|---|
-| Builder self-check | Owner AI | Basic correctness, obvious failures, command execution. |
-| Owner-side third-party pre-review | Separate process or role before formal handoff | Defects that should not be handed to the formal reviewer. |
-| Formal third-party review | Review AI that did not build the work | Delivery-unit correctness: source, evidence, tracker state, handoff quality, and process compliance. |
+| 自己確認 | 作るAI | 基本的な誤り、明らかな失敗、コマンド実行漏れ |
+| 作る側の事前レビュー | 正式レビュー前の別プロセス・別ロール | 正式レビューへ渡す前に直すべき見落とし |
+| 正式な第三者レビュー | 作っていない確認AI | コード、証跡、進捗管理、引き継ぎ、手順順守まで含む納品単位の妥当性 |
 
-For business-domain work, the formal review must include two named perspectives:
+業務ドメインを含む作業では、正式レビューに次の2視点を入れます。
 
-- Senior System Consultant: architecture, API contracts, data integrity, authorization, tests, runtime, release safety.
-- Senior Cabaret Consultant: real store operation, floor/customer/cast flow, privacy, role separation, money-adjacent risk, audit/legal concerns, business UX.
+- システム専門レビュー: 構成、API契約、データ整合性、認可、テスト、実行環境、リリース安全性を見る。
+- 業務専門レビュー: 店舗運用、卓・顧客・スタッフ導線、プライバシー、役割分離、金銭隣接リスク、監査・法務、業務UXを見る。
 
-## 5. Findings Policy
+## 5. 指摘の扱い
 
-Findings are recorded as High, Medium, or Low.
+指摘は、高・中・低で記録します。
 
-| Severity | Meaning | Required handling |
+| 重要度 | 意味 | 必要な扱い |
 |---|---|---|
-| High | Blocks correctness, safety, release, privacy, or gate validity. | Fix and re-review. |
-| Medium | Material quality or process risk. | Fix or formally resolve before next gate. |
-| Low | Small defect, process drift, stale evidence, or maintainability issue. | Still must be fixed, reclassified with rationale, or converted into a visible follow-up/blocker. |
+| 高 | 正しさ、安全性、リリース、プライバシー、ゲート妥当性を止める問題 | 修正して再レビューする |
+| 中 | 品質または手順上の重要なリスク | 次ゲート前に修正、または根拠付きで解決する |
+| 低 | 小さな不備、手順のズレ、古い証跡、保守性の問題 | 修正、根拠付き再分類、または見える後続タスク・ブロッカー化を行う |
 
-Low findings are not a default carry bucket. They are work until resolved.
+低い指摘も、標準で持ち越してよいものではありません。解決するまで作業として扱います。
 
-## 6. Evidence Model
+## 6. 証跡モデル
 
-Every important claim must have evidence. Evidence can be:
+重要な主張には証跡を残します。証跡には次のようなものがあります。
 
-- Source commit or immutable review tag.
-- Test command and result.
-- Container health result.
-- Real API request/response check.
-- DB migration and ER sync check.
-- Review evidence file.
-- Work package status snapshot.
-- Handoff note.
-- Index/log sync result.
-- Human approval record.
+- ソースコミットまたは固定レビュータグ
+- テストコマンドと結果
+- コンテナのヘルスチェック結果
+- 実際のAPI要求・応答確認
+- DBマイグレーションとER同期確認
+- レビュー証跡ファイル
+- 作業項目の状態スナップショット
+- AI引き継ぎメモ
+- 索引・ログ同期結果
+- 人間の承認記録
 
-Evidence is not optional prose. If a check did not run, it must be recorded as missing, blocked, or not applicable with a reason.
+証跡は任意の説明文ではありません。実行していない確認は、未実行、ブロック、または対象外として理由を残します。
 
-## 7. Script-First Guardrails
+## 7. スクリプト優先のガードレール
 
-Repeatable checks are scripts so both humans and AI agents run the same guardrails. Scripts cover:
+繰り返し行う確認は、AIと人間が同じ基準で実行できるようにスクリプト化します。対象は次の通りです。
 
-- START log declarations.
-- Work package snapshots.
-- Collision checks.
-- Review gate checks.
-- Vault/index sync checks.
-- Evidence templates.
-- Handoff generation and archive.
-- Approval readiness.
-- Container self-test command generation and execution.
-- DB-ER sync checks.
-- OpenProject dry-run payload checks.
-- OSS adoption checks.
-- Quality metrics and state-sync audits.
-- Handoff watchers.
+- STARTログの記録
+- 作業項目スナップショット
+- 衝突確認
+- レビューゲート確認
+- 保管庫・索引同期確認
+- 証跡テンプレート
+- 引き継ぎ作成とアーカイブ
+- 承認準備確認
+- コンテナ自己テストのコマンド生成・実行
+- DB-ER同期確認
+- OpenProject更新の事前確認
+- OSS採用確認
+- 品質指標と状態同期監査
+- 引き継ぎ監視
 
-See [tool-catalog.md](tool-catalog.md) for the full list.
+詳しくは [tool-catalog.md](tool-catalog.md) を参照してください。
 
-## 8. Status Locking
+## 8. 状態ロック
 
-Tracker status controls ownership.
+進捗管理の状態が、担当権限を決めます。
 
-| Status group | Owner |
+| 状態グループ | 担当 |
 |---|---|
-| Build / In progress / Self Test | Owner AI |
-| Third-party Review | Review AI |
-| Wiki Close | Closer |
-| User Approval | User |
+| 実装中・自己テスト中 | 作るAI |
+| 第三者レビュー中 | 確認するAI |
+| 完了同期中 | 完了同期担当 |
+| ユーザー承認待ち | ユーザー |
 
-An AI does not touch a locked work package unless it owns that phase or the user explicitly reassigns it. After any status or gate change, the agent re-queries the work package and records the new status, gate, evidence path, owner, review owner, risk, and acceptance criteria.
+AIは、自分が担当していないロック中の作業項目を触りません。状態やゲートを変更した後は、作業項目を再取得し、状態、ゲート、証跡パス、担当、レビュー担当、リスク、受け入れ条件を記録します。
 
-## 9. Freeze Protocol
+## 9. レビュー固定手順
 
-Before formal source review:
+ソースレビュー前には、次の流れで対象を固定します。
 
-1. Freeze the review target with a tag or immutable commit reference.
-2. Run self-tests against that exact target.
-3. Generate pre-review evidence that names the same commit.
-4. Create the formal review request with the same commit.
-5. Do not add new commits to that review branch until the review returns.
+1. レビュー対象をタグまたは変更不能なコミット参照で固定する。
+2. その対象に対して自己テストを実行する。
+3. 同じコミットを明記した事前レビュー証跡を作る。
+4. 同じコミットを明記した正式レビュー依頼を作る。
+5. レビューが戻るまで、そのレビュー対象ブランチに新しいコミットを追加しない。
 
-This prevents stale evidence and moving-target reviews.
+これにより、古い証跡や動く標的へのレビューを防ぎます。
 
-## 10. Container and Runtime Rule
+## 10. コンテナ・実行環境ルール
 
-For containerized app, DB, migration, API, BFF, or infrastructure-facing work, static inspection is insufficient. Completion needs real runtime evidence:
+コンテナ化されたアプリ、DB、マイグレーション、API、BFF、インフラに関わる作業では、静的確認だけでは不十分です。完了には実行環境での証跡が必要です。
 
-- Dependency install or lockfile consistency.
-- Docker image build for the relevant profile.
-- Containers start and become healthy.
-- Healthcheck commands work inside the image.
-- API success and failure paths are checked through real HTTP.
-- DB migrations are applied to a real dev DB when relevant.
-- Secret scan is clean.
-- Tested commit matches the evidence.
+- 依存関係またはロックファイルの整合性
+- 対象プロファイルのDockerイメージビルド
+- コンテナ起動とヘルスチェック
+- イメージ内でのヘルスチェックコマンド
+- 実HTTPによるAPI成功・失敗経路の確認
+- 必要に応じた実DBへのマイグレーション適用
+- 秘密情報スキャン
+- テストしたコミットと証跡の一致
 
-If the configured remote runtime is unavailable, the result is blocked. The method does not silently fall back to an easier local runtime.
+指定された実行環境が使えない場合は、完了ではなくブロックとして扱います。楽なローカル環境へ黙って切り替えません。
 
-## 11. Documentation Synchronization
+## 11. 文書同期
 
-The method treats documentation as part of delivery. Before completion:
+この手法では、文書も納品物の一部です。完了前に次を確認します。
 
-- Design reflection is updated when design-affecting work occurs.
-- The work tracker evidence path is current.
-- Operational indexes are current.
-- Work logs have START and outcome lines.
-- Active handoff inboxes are clean or explicitly blocked.
-- Confirmed documents are registered or synchronized where required.
+- 設計に影響する変更は設計書へ反映されている。
+- 作業項目の証跡パスが現在のものになっている。
+- 運用索引が最新になっている。
+- 作業ログにSTART行と結果行がある。
+- アクティブな引き継ぎ箱が空、または明示的にブロックされている。
+- 確定文書が必要な場所へ登録・同期されている。
 
-A source change with stale design or evidence is incomplete.
+ソースだけが変わり、設計や証跡が古いままなら未完了です。
 
-## 12. Handoffs
+## 12. AI引き継ぎ
 
-AI handoffs are machine-readable operational files, not prose essays. They preserve:
+AI引き継ぎは、長い説明文ではなく、機械的に読める運用ファイルとして扱います。残す内容は次の通りです。
 
-- Task.
-- Current state.
-- Inputs.
-- Blockers.
-- Checks.
-- Next actions.
-- Autonomy scope.
-- Evidence links.
+- タスク
+- 現在状態
+- 入力
+- ブロッカー
+- 確認事項
+- 次アクション
+- 自律実行範囲
+- 証跡リンク
 
-The receiver executes the next actions end-to-end within its role unless a stop condition or business decision blocks it.
+受け取ったAIは、停止条件または業務判断が必要になるまで、自分の役割の範囲で次アクションを最後まで実行します。
 
-## 13. Public Safety Boundary
+## 13. 公開時の安全境界
 
-The public method publishes process, roles, and templates. It does not publish secrets, personal data, customer data, payroll amounts, paid API credentials, or private infrastructure endpoints. Internal paths and raw logs are rewritten into reusable public patterns.
+公開するのは、手順、役割、テンプレートです。秘密情報、個人情報、顧客情報、給与金額、有料API認証情報、非公開インフラの接続先は公開しません。内部パスや生ログは、再利用できる公開向けの表現へ書き換えます。
 
-## 14. Continuous Improvement
+## 14. 継続改善
 
-The workflow itself is reviewed. Repeated failures, stale evidence, weak scripts, and request defects become process findings. The owner fixes the rule or script, or creates an explicit follow-up. The method improves by turning repeated manual mistakes into automated checks.
-
+開発手順そのものもレビュー対象です。古い証跡、弱いスクリプト、依頼文の欠陥、同じ失敗の繰り返しは、手順上の指摘として扱います。担当者はルールやスクリプトを直すか、明示的な後続タスクを作ります。手作業の失敗を自動確認へ変えていくことで、手法全体を改善します。

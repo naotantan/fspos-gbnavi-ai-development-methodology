@@ -1,32 +1,32 @@
-# Evidence and Handoff Model
+# 証跡と引き継ぎ
 
-The method depends on durable records. Logs, evidence, handoffs, and indexes are treated as delivery artifacts, not side notes.
+この手法は、後から確認できる記録に依存します。ログ、証跡、引き継ぎ、索引は、作業の脇役ではなく納品物の一部です。
 
-## Evidence Types
+## 証跡の種類
 
-| Evidence | Why it exists |
+| 証跡 | 存在する理由 |
 |---|---|
-| START log | Claims the work unit and records expected writes/checks. |
-| Outcome log | Records done, blocked, handoff, review pass/fail, archive, or release. |
-| Review evidence | Captures H/M/L findings, checks, fixes, and verdict. |
-| Self-test evidence | Captures commands actually run by the owner. |
-| Work package snapshot | Prevents stale tracker assumptions. |
-| Freeze tag/commit | Makes review target immutable. |
-| Handoff note | Routes work between AI agents with exact next actions. |
-| Index entries | Keep operational lookup current. |
-| Archive entry | Removes completed requests from active inboxes while preserving history. |
+| STARTログ | 作業単位を宣言し、想定する書き込み・確認を記録する |
+| 結果ログ | 完了、ブロック、引き継ぎ、レビュー結果、アーカイブ、リリースを記録する |
+| レビュー証跡 | 高・中・低の指摘、確認、修正、判定を残す |
+| 自己テスト証跡 | 作る側が実際に実行したコマンドを残す |
+| 作業項目スナップショット | 古い進捗情報を前提にしないために残す |
+| 固定タグ・コミット | レビュー対象を動かない状態にする |
+| 引き継ぎメモ | AI間で、正確な次アクションを渡す |
+| 索引項目 | 運用上の参照先を最新に保つ |
+| アーカイブ項目 | 完了依頼を受信箱から外し、履歴として残す |
 
-## START Line Format
+## START行の形式
 
 ```text
 YYYY-MM-DD START <AI/process> <task> WP#<n|none> F-ID <id|none> Status/Gate <status|none>/<gate|none> - intent; expected writes/checks; branch/worktree; request/evidence link.
 ```
 
-START lines are append-only. Do not rewrite another agent's START line. Add a correction or outcome line if needed.
+START行は追記専用です。別のAIや担当者のSTART行を書き換えません。修正が必要な場合は、訂正行または結果行を追加します。
 
-## Handoff Format
+## 引き継ぎ形式
 
-AI handoffs use compressed label lines:
+AI引き継ぎでは、次の圧縮ラベル行を使います。
 
 - `TASK:`
 - `STATE:`
@@ -37,28 +37,27 @@ AI handoffs use compressed label lines:
 - `AUTONOMY:`
 - `EVIDENCE:`
 
-The default autonomy is `full`: the receiver executes the listed next actions end-to-end within its own rules, stopping only at stop conditions or business decisions.
+既定の自律実行範囲は `full` です。受け取ったAIは、自分のルール内で次アクションを最後まで実行し、停止条件または業務判断が必要な場合だけ止まります。
 
-## Active Inboxes
+## アクティブ受信箱
 
-The method uses active inboxes for AI routing:
+AIルーティングには、次の受信箱を使います。
 
-- Codex-bound requests.
-- Claude Code-bound requests.
+- Codex向け依頼
+- Claude Code向け依頼
 
-Completed requests are archived. Active inboxes should contain only actionable pending work or explicitly blocked items.
+完了した依頼はアーカイブします。アクティブ受信箱には、実行可能な保留依頼または明示的にブロックされた依頼だけを残します。
 
-## Watchers
+## 監視プロセス
 
-Watchers detect new handoff files and generate local prompts/notifications. They do not start AI, call APIs, update work packages, or change source code by themselves. This keeps human control over execution while reducing missed requests.
+監視プロセスは、新しい引き継ぎファイルを検出し、ローカルのプロンプトや通知を生成します。AIの自動起動、API呼び出し、作業項目更新、ソース変更は行いません。これにより、見落としを減らしながら実行判断は人間側に残します。
 
-## Archive Authorization
+## アーカイブ条件
 
-A completed handoff can be archived when one of these applies:
+完了した引き継ぎは、次のいずれかを満たす場合にアーカイブできます。
 
-- Creator/requester confirmed.
-- Reviewer marks it ready for user approval.
-- Evidence-complete auto-archive conditions are met.
+- 作成者または依頼者が確認した。
+- レビュー担当がユーザー承認待ちに進められると判断した。
+- 証跡完備による自動アーカイブ条件を満たした。
 
-Auto-archive requires terminal/archive-eligible status, closure evidence, index/log updates, and backlinks.
-
+自動アーカイブには、終端またはアーカイブ可能な状態、完了証跡、索引・ログ更新、バックリンク更新が必要です。

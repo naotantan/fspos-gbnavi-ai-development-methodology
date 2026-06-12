@@ -1,49 +1,48 @@
-# Security and Disclosure Policy
+# セキュリティと公開範囲
 
-This repository is public. It publishes a method, not private operational state.
+このリポジトリは公開されています。公開するのは手法であり、非公開の運用状態ではありません。
 
-## Allowed to Publish
+## 公開してよいもの
 
-- AI roles and responsibilities.
-- Workflow gates and review policy.
-- Generic tool names and purposes.
-- Script categories and reusable patterns.
-- Public templates.
-- Sanitized examples.
-- Architectural principles such as role separation, evidence-first review, and runtime checks.
+- AIの役割と責任
+- ワークフローゲートとレビュー方針
+- 一般化したツール名と目的
+- スクリプト分類と再利用できるパターン
+- 公開用テンプレート
+- 秘密情報を除いた例
+- 役割分離、証跡優先レビュー、実行環境確認などの設計原則
 
-## Not Allowed to Publish
+## 公開してはいけないもの
 
-- Tokens, passwords, API keys, private keys, session cookies, or keychain values.
-- Customer names, identity data, payroll data, receipts, or private money amounts.
-- Paid LLM API credentials or instructions that would trigger metered AI APIs.
-- Private infrastructure addresses, hostnames, internal IPs, or exact local user paths.
-- Raw logs that may include identifiers.
-- Proprietary application source code not intentionally released.
+- トークン、パスワード、APIキー、秘密鍵、セッションクッキー、キーチェーン値
+- 顧客名、本人確認情報、給与情報、領収書、非公開の金額
+- 有料LLM APIの認証情報、または従量課金APIを隠れて呼び出す手順
+- 非公開インフラのアドレス、ホスト名、内部IP、実際のローカルユーザーパス
+- 識別子を含む可能性がある生ログ
+- 意図して公開していない独自アプリケーションのソースコード
 
-## Public Rewriting Rule
+## 公開向けの書き換えルール
 
-Internal references are rewritten into public patterns.
+内部参照は、公開できる表現に書き換えます。
 
-| Internal form | Public form |
+| 内部の形 | 公開時の形 |
 |---|---|
-| Personal filesystem path | "active source root" or "operational vault". |
-| Private host/runtime name | "remote container runtime". |
-| Work package with sensitive business data | Generic work package example. |
-| Full command output with local paths | Summary plus check result. |
-| Raw token or secret | Never included. |
+| 個人のファイルシステムパス | 「アクティブなソースルート」または「運用保管庫」 |
+| 非公開ホスト・実行環境名 | 「リモートのコンテナ実行環境」 |
+| 機微な業務情報を含む作業項目 | 一般化した作業項目例 |
+| ローカルパスを含む完全なコマンド出力 | 要約と確認結果 |
+| 生のトークンや秘密情報 | 掲載しない |
 
-## Secret Scan Patterns
+## 秘密情報スキャンの例
 
-At minimum, publication checks should scan for:
+公開前の確認では、少なくとも次を検索します。
 
-- `gho_`, `ghp_`, `ghs_`, `github_pat_`.
-- `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`.
-- `OPENPROJECT_API_KEY`.
-- `BEGIN OPENSSH PRIVATE KEY`, `BEGIN RSA PRIVATE KEY`, `BEGIN EC PRIVATE KEY`.
-- Personal home directories and private IP addresses.
+- `gho_`, `ghp_`, `ghs_`, `github_pat_`
+- `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`
+- `OPENPROJECT_API_KEY`
+- `BEGIN OPENSSH PRIVATE KEY`, `BEGIN RSA PRIVATE KEY`, `BEGIN EC PRIVATE KEY`
+- 個人ホームディレクトリと内部IPアドレス
 
-## Paid LLM API Rule
+## 有料LLM APIの扱い
 
-The method forbids unattended scripts, hooks, tests, or CI from calling paid LLM APIs. AI review is initiated explicitly by a human or an interactive agent session, not by hidden automation.
-
+この手法では、無人のスクリプト、フック、テスト、CIから有料LLM APIを呼び出すことを禁止します。AIレビューは、隠れた自動化ではなく、人間または対話型エージェントセッションが明示的に開始します。

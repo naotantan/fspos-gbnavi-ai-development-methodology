@@ -1,87 +1,86 @@
-# Review and Testing
+# レビューとテスト
 
-The method separates implementation, testing, pre-review, formal review, and final approval. This separation is the core defense against AI overclaiming.
+この手法では、実装、テスト、事前レビュー、正式レビュー、最終承認を分けます。この分離が、AIの過大主張を防ぐ中心的な仕組みです。
 
-## Required Review Sequence
+## 必須のレビュー順序
 
 ```mermaid
 flowchart TB
-  Build["Owner AI builds"] --> Self["Owner AI self-test"]
-  Self --> Pre["Owner-side third-party pre-review"]
-  Pre --> Fix["Fix all H/M/L or resolve visibly"]
-  Fix --> Recheck["Re-run affected checks"]
-  Recheck --> Formal["Formal third-party review"]
-  Formal -->|Rejected| Fix
-  Formal -->|Approved| Close["Wiki Close / approval readiness"]
+  Build["作るAIが実装する"] --> Self["作るAIが自己テストする"]
+  Self --> Pre["作る側の第三者事前レビュー"]
+  Pre --> Fix["高・中・低を全て修正または見える形で解決"]
+  Fix --> Recheck["影響する確認を再実行"]
+  Recheck --> Formal["正式な第三者レビュー"]
+  Formal -->|差し戻し| Fix
+  Formal -->|承認| Close["完了同期・承認準備"]
 ```
 
-## What Self Test Must Contain
+## 自己テストに必要な内容
 
-Self Test records what the owner actually ran:
+自己テストには、作る側が実際に実行した内容を記録します。
 
-- Test command.
-- Result count or pass/fail summary.
-- Runtime target when relevant.
-- Commit or document version.
-- Missing checks and why they are missing.
-- Any blockers.
+- テストコマンド
+- 件数または成功・失敗の要約
+- 必要な場合の実行環境
+- コミットまたは文書バージョン
+- 実行できなかった確認と理由
+- ブロッカー
 
-Self Test is not final approval.
+自己テストだけでは最終承認にしません。
 
-## Owner-Side Pre-Review
+## 作る側の事前レビュー
 
-Before formal review, the owner arranges a separate review process. It must:
+正式レビューの前に、作る側が別プロセスのレビューを手配します。必要な内容は次の通りです。
 
-- Name the reviewer/process.
-- Record High, Medium, and Low findings.
-- Fix or formally resolve every finding.
-- Re-run affected checks.
-- Update evidence.
+- レビュー担当またはプロセス名を明記する。
+- 高・中・低の指摘を記録する。
+- 全指摘を修正または正式に解決する。
+- 影響する確認を再実行する。
+- 証跡を更新する。
 
-This catches obvious issues before the formal Review AI receives the request.
+これにより、正式レビューへ渡す前に明らかな問題を減らします。
 
-## Formal Review Scope
+## 正式レビューの範囲
 
-Formal review is delivery-unit review. It covers:
+正式レビューは、納品単位のレビューです。対象は次の通りです。
 
-- Source or document delta.
-- Design and acceptance criteria.
-- Test evidence.
-- Runtime/container evidence when applicable.
-- Work tracker status and gate.
-- Evidence path and target wiki.
-- Index and work log synchronization.
-- Handoff archive/inbox state.
-- H/M/L finding treatment.
-- Process or rule gaps.
+- ソースまたは文書の差分
+- 設計と受け入れ条件
+- テスト証跡
+- 必要な場合の実行環境・コンテナ証跡
+- 作業管理の状態とゲート
+- 証跡パスと対象Wiki
+- 索引と作業ログの同期
+- 引き継ぎのアーカイブ・受信箱状態
+- 高・中・低の指摘の扱い
+- 手順またはルール上の穴
 
-Approving source code while evidence and tracker state are wrong is not approval.
+コードだけが正しくても、証跡や進捗状態が崩れていれば承認ではありません。
 
-## Test Policy
+## テスト方針
 
-| Work type | Minimum checks |
+| 作業の種類 | 最低限の確認 |
 |---|---|
-| Documentation-only | Link/index sync, review evidence, acceptance/status consistency. |
-| Source-only without runtime impact | Typecheck/build/test commands relevant to changed packages. |
-| API/BFF/container/infrastructure | Typecheck/build/tests plus real container/runtime/API checks. |
-| DB schema/migration | Migration verification, DB-ER authority update, ER sync check. |
-| Auth/policy/privacy/money-adjacent | Tests plus Senior System Consultant and Senior Cabaret Consultant review. |
+| 文書のみ | リンク・索引同期、レビュー証跡、受け入れ条件・状態の整合性 |
+| 実行環境に影響しないソース変更 | 関連パッケージの型チェック、ビルド、テスト |
+| API、BFF、コンテナ、インフラ | 型チェック、ビルド、テスト、実コンテナ・実行環境・API確認 |
+| DBスキーマ・マイグレーション | マイグレーション確認、DB-ER正本更新、ER同期確認 |
+| 認証、ポリシー、プライバシー、金銭隣接 | テストに加え、システム専門レビューと業務専門レビュー |
 
-Static inspection alone is insufficient for runtime work.
+実行環境に関わる作業では、静的確認だけでは不十分です。
 
-## Finding Closure
+## 指摘の完了条件
 
-A finding is closed only when one of these is true:
+指摘は、次のいずれかを満たしたときに完了とします。
 
-- Fixed and re-tested.
-- Reclassified/resolved with reviewer rationale.
-- Converted into a visible follow-up work package or blocker that does not invalidate the current gate.
+- 修正し、再テストした。
+- レビュー担当の根拠付きで再分類または解決した。
+- 現在のゲートを無効にしない、見える後続作業またはブロッカーへ変換した。
 
-Unlinked "fix later" prose is not closure.
+リンクのない「あとで直す」という文章だけでは完了ではありません。
 
-## Reviewer Direct Fixes
+## レビュー担当による直接修正
 
-Mechanical, non-behavioral review corrections can stay in the same review evidence as `reviewer-admin correction`.
+機械的で挙動を変えないレビュー補正は、`reviewer-admin correction` として同じレビュー証跡に含められます。
 
-Behavioral or source-affecting fixes make the reviewer an implementer. A separate third-party review/test confirmer is then required before completion.
-
+挙動やソースに影響する修正をレビュー担当が行った場合、そのレビュー担当は実装者になります。そのため、完了前に別の第三者レビューまたはテスト確認が必要です。
